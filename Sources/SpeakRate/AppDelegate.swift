@@ -26,6 +26,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var hotKeySpeak: EventHotKeyRef?
     var hotKeyFaster: EventHotKeyRef?
     var hotKeySlower: EventHotKeyRef?
+    var hotKeyTranslate: EventHotKeyRef?
     var bannerWindow: NSWindow?
 
     var currentReadShortcut: ReadShortcut {
@@ -84,6 +85,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         slower.target = self
         menu.addItem(slower)
 
+        let translate = NSMenuItem(title: "Translate Selection & Speak  ⌥⌘T", action: #selector(translateTapped), keyEquivalent: "")
+        translate.target = self
+        menu.addItem(translate)
+
+        let langItem = NSMenuItem(title: "Translate To: \(Translator.shared.targetLabel)", action: nil, keyEquivalent: "")
+        let langMenu = NSMenu()
+        for lang in targetLanguages {
+            let mi = NSMenuItem(title: lang.label, action: #selector(changeTargetLanguage(_:)), keyEquivalent: "")
+            mi.target = self
+            mi.representedObject = lang.code
+            mi.state = (lang.code == Translator.shared.targetCode) ? .on : .off
+            langMenu.addItem(mi)
+        }
+        langItem.submenu = langMenu
+        menu.addItem(langItem)
+
         menu.addItem(.separator())
 
         let reset = NSMenuItem(title: "Reset Speed", action: #selector(resetTapped), keyEquivalent: "")
@@ -127,6 +144,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func speakTapped() { handleSpeak() }
     @objc func fasterTapped() { handleRate(faster: true) }
     @objc func slowerTapped() { handleRate(faster: false) }
+    @objc func translateTapped() { handleTranslate() }
+
+    @objc func changeTargetLanguage(_ sender: NSMenuItem) {
+        guard let code = sender.representedObject as? String else { return }
+        Translator.shared.targetCode = code
+        showBanner(top: "Translate to", big: Translator.shared.targetLabel, sub: nil)
+    }
 
     @objc func resetTapped() {
         // Reset by stepping toward 0.5
@@ -169,6 +193,32 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             SpeechReader.shared.speak(text)
             self.showBanner(top: "Reading", big: "\(SpeechReader.shared.wpm()) wpm", sub: nil)
+        }
+    }
+
+    func handleTranslate() {
+        if SpeechReader.shared.isSpeaking {
+            SpeechReader.shared.stop()
+            showBanner(top: nil, big: "Stopped", sub: nil)
+            return
+        }
+        SelectionReader.capture { [weak self] text in
+            guard let self = self else { return }
+            guard let text = text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                self.showBanner(top: nil, big: "No text selected", sub: "Select text, then ⌥⌘T")
+                return
+            }
+            let label = Translator.shared.targetLabel
+            self.showBanner(top: "Translating to", big: label, sub: nil)
+            Translator.shared.translate(text) { translated in
+                guard let translated = translated else {
+                    self.showBanner(top: nil, big: "Translation failed",
+                                    sub: "Language pack may need downloading")
+                    return
+                }
+                SpeechReader.shared.speak(translated)
+                self.showBanner(top: "Reading (\(label))", big: "\(SpeechReader.shared.wpm()) wpm", sub: nil)
+            }
         }
     }
 
@@ -303,6 +353,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var idSlow = EventHotKeyID(); idSlow.signature = OSType("SPSL".fourCharCode); idSlow.id = 3
         RegisterEventHotKey(123, UInt32(optionKey | cmdKey), idSlow, GetApplicationEventTarget(), 0, &hotKeySlower)
 
+        // ⌥⌘T — translate selection and speak (keyCode 17)
+        var idTr = EventHotKeyID(); idTr.signature = OSType("SPTR".fourCharCode); idTr.id = 4
+        RegisterEventHotKey(17, UInt32(optionKey | cmdKey), idTr, GetApplicationEventTarget(), 0, &hotKeyTranslate)
+
         InstallEventHandler(GetApplicationEventTarget(), { (_, event, userData) -> OSStatus in
             guard let event = event else { return noErr }
             var hkID = EventHotKeyID()
@@ -315,6 +369,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 case 1: d.handleSpeak()
                 case 2: d.handleRate(faster: true)
                 case 3: d.handleRate(faster: false)
+                case 4: d.handleTranslate()
                 default: break
                 }
             }

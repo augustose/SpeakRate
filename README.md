@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/macOS-13%2B-blue">
+  <img src="https://img.shields.io/badge/macOS-15%2B-blue">
   <img src="https://img.shields.io/badge/Swift-5.9-orange">
   <img src="https://img.shields.io/badge/Apple%20Silicon-M1%20and%20later-green">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey">
@@ -23,6 +23,7 @@ macOS can speak selected text with ⌥Escape, but there's no reliable way to cha
 
 - **⌥⌘R** — read the selected text aloud (press again to stop)
 - **⌥⌘→ / ⌥⌘←** — speed up / slow down in fine steps, applied **live** mid-sentence
+- **⌥⌘T** — translate the selection to your chosen language, then read it aloud (on-device, nothing leaves your Mac)
 - **Automatic language detection** — picks the right voice per selection
 - **Menu bar indicator** — shows the current speed in words-per-minute
 - **Works in any app** — copies the selection behind the scenes and restores your clipboard
@@ -39,7 +40,7 @@ macOS can speak selected text with ⌥Escape, but there's no reliable way to cha
    - Enable **SpeakRate**
    - **Quit and reopen the app** so it picks up the permission
 
-> **Requires:** macOS 13 Ventura or later · Apple Silicon (M1 and later)
+> **Requires:** macOS 15 Sequoia or later · Apple Silicon (M1 and later)
 
 ### Option B: Build from source
 
@@ -58,17 +59,22 @@ make install
 | **⌥⌘R** | Read selected text / stop |
 | **⌥⌘→** | Faster (live) |
 | **⌥⌘←** | Slower (live) |
+| **⌥⌘T** | Translate selection to the target language and read it / stop |
 
 1. Select text in any app
 2. Press **⌥⌘R** to start reading
 3. While it reads, press **⌥⌘→** or **⌥⌘←** to fine-tune the speed — it adjusts immediately, continuing from where it is
 4. Press **⌥⌘R** again to stop
 
+### Translate and listen
+
+Choose the target language in the menu bar under **Translate To** (default: Español), select text in any language and press **⌥⌘T**. The first time you use a language pair, macOS may ask to download its translation model once; after that it works offline.
+
 The menu bar icon always shows the current speed in words-per-minute.
 
 ## Privacy
 
-SpeakRate reads the selected text only when you press the shortcut. It needs **Accessibility** permission to copy the current selection (it simulates ⌘C and restores your clipboard afterwards). Nothing is stored, logged, or sent anywhere — all speech happens locally on your Mac.
+SpeakRate reads the selected text only when you press the shortcut. It needs **Accessibility** permission to copy the current selection (it simulates ⌘C and restores your clipboard afterwards). Nothing is stored, logged, or sent anywhere — speech and translation both happen locally on your Mac.
 
 ## Auto-launch at login
 

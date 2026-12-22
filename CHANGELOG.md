@@ -3,6 +3,21 @@
 All notable changes to SpeakRate are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- **Translate & speak** (**⌥⌘T**): translates the selected text on-device with
+  Apple's Translation framework, then reads the result aloud. Pressing it again
+  stops the reading.
+- **Translate To** submenu in the menu bar to choose the target language
+  (Español, English, Français, Português, Italiano, Deutsch; default Español).
+  The source language is detected automatically; text already in the target
+  language is read as is.
+
+### Changed
+- Minimum macOS version raised from 13 to 15 (required by the Translation
+  framework).
+
 ## [1.3.0] - 2026-10-26
 
 ### Added
